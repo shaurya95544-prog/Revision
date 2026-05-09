@@ -1,0 +1,2392 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>ReviseFlow</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    /* === ART DIRECTION ===
+       Concept: Focused revision tool for JEE students
+       Tone: Disciplined, minimal, serious productivity
+       Palette: Deep dark surfaces, electric teal accent, semantic status colors
+       Typography: Inter (clarity at all sizes), JetBrains Mono for stats
+       Density: Balanced-dense — data tool for students */
+
+    :root, [data-theme="dark"] {
+      /* Surfaces */
+      --color-bg:              #0d0d0f;
+      --color-surface:         #131316;
+      --color-surface-2:       #18181c;
+      --color-surface-offset:  #1e1e24;
+      --color-surface-dynamic: #252530;
+      --color-divider:         #2a2a35;
+      --color-border:          #32323f;
+
+      /* Text */
+      --color-text:            #e8e8f0;
+      --color-text-muted:      #8a8a9a;
+      --color-text-faint:      #50505f;
+      --color-text-inverse:    #0d0d0f;
+
+      /* Primary Accent — Electric Teal */
+      --color-primary:         #00d4aa;
+      --color-primary-hover:   #00b894;
+      --color-primary-active:  #009677;
+      --color-primary-dim:     rgba(0, 212, 170, 0.12);
+      --color-primary-glow:    rgba(0, 212, 170, 0.06);
+
+      /* Status colors */
+      --color-success:         #22c55e;
+      --color-success-dim:     rgba(34, 197, 94, 0.12);
+      --color-warning:         #f59e0b;
+      --color-warning-dim:     rgba(245, 158, 11, 0.12);
+      --color-danger:          #ef4444;
+      --color-danger-dim:      rgba(239, 68, 68, 0.12);
+      --color-info:            #3b82f6;
+      --color-info-dim:        rgba(59, 130, 246, 0.12);
+
+      /* Spacing */
+      --space-1: 0.25rem; --space-2: 0.5rem; --space-3: 0.75rem;
+      --space-4: 1rem;    --space-5: 1.25rem; --space-6: 1.5rem;
+      --space-8: 2rem;    --space-10: 2.5rem; --space-12: 3rem;
+
+      /* Typography */
+      --text-xs:   clamp(0.75rem,  0.7rem  + 0.25vw, 0.875rem);
+      --text-sm:   clamp(0.875rem, 0.8rem  + 0.35vw, 1rem);
+      --text-base: clamp(1rem,     0.95rem + 0.25vw, 1.125rem);
+      --text-lg:   clamp(1.125rem, 1rem    + 0.5vw, 1.375rem);
+      --text-xl:   clamp(1.375rem, 1.2rem  + 0.75vw, 1.75rem);
+
+      --font-body: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-mono: 'JetBrains Mono', monospace;
+
+      /* Radius */
+      --radius-sm: 0.375rem; --radius-md: 0.5rem;
+      --radius-lg: 0.875rem; --radius-xl: 1.25rem;
+      --radius-full: 9999px;
+
+      /* Shadows */
+      --shadow-sm: 0 1px 3px rgba(0,0,0,0.4);
+      --shadow-md: 0 4px 16px rgba(0,0,0,0.5);
+      --shadow-lg: 0 12px 40px rgba(0,0,0,0.6);
+
+      --transition: 160ms cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
+    body {
+      font-family: var(--font-body);
+      font-size: var(--text-base);
+      color: var(--color-text);
+      background: var(--color-bg);
+      min-height: 100dvh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: var(--space-4);
+      line-height: 1.5;
+    }
+    img { display: block; max-width: 100%; }
+    button { cursor: pointer; border: none; background: none; font: inherit; color: inherit; }
+    input, textarea { font: inherit; color: inherit; }
+    ul { list-style: none; }
+
+    /* ======== PHONE SHELL ======== */
+    .phone-shell {
+      width: 390px;
+      min-width: 320px;
+      max-width: 100%;
+      height: 844px;
+      max-height: 100dvh;
+      background: var(--color-surface);
+      border-radius: 44px;
+      overflow: hidden;
+      position: relative;
+      box-shadow:
+        0 0 0 1px rgba(255,255,255,0.06),
+        0 24px 80px rgba(0,0,0,0.8),
+        0 2px 0 rgba(255,255,255,0.04) inset;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Notch */
+    .phone-notch {
+      flex-shrink: 0;
+      height: 44px;
+      background: var(--color-surface);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: var(--space-2) var(--space-6);
+      font-size: var(--text-xs);
+      color: var(--color-text-muted);
+      border-bottom: 1px solid var(--color-divider);
+    }
+    .notch-time { font-weight: 600; color: var(--color-text); font-family: var(--font-mono); font-size: 0.8rem; }
+    .notch-icons { display: flex; gap: var(--space-2); align-items: center; }
+    .notch-icon { width: 16px; height: 16px; fill: var(--color-text-muted); }
+
+    /* Screen area */
+    .phone-screen {
+      flex: 1;
+      overflow: hidden;
+      position: relative;
+    }
+
+    /* ======== SCREENS ======== */
+    .screen {
+      position: absolute;
+      inset: 0;
+      overflow-y: auto;
+      overflow-x: hidden;
+      background: var(--color-bg);
+      display: none;
+      flex-direction: column;
+      scrollbar-width: none;
+    }
+    .screen::-webkit-scrollbar { display: none; }
+    .screen.active { display: flex; }
+
+    /* ======== SPLASH SCREEN ======== */
+    #splash {
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-6);
+      background: var(--color-bg);
+    }
+    .splash-logo {
+      width: 80px; height: 80px;
+      background: var(--color-primary-dim);
+      border: 1.5px solid var(--color-primary);
+      border-radius: var(--radius-xl);
+      display: flex; align-items: center; justify-content: center;
+    }
+    .splash-logo svg { width: 44px; height: 44px; }
+    .splash-title {
+      font-size: var(--text-xl);
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      color: var(--color-text);
+    }
+    .splash-title span { color: var(--color-primary); }
+    .splash-tagline {
+      font-size: var(--text-sm);
+      color: var(--color-text-muted);
+      letter-spacing: 0.02em;
+    }
+    .splash-btn {
+      margin-top: var(--space-4);
+      background: var(--color-primary);
+      color: var(--color-text-inverse);
+      font-weight: 600;
+      font-size: var(--text-sm);
+      padding: var(--space-4) var(--space-8);
+      border-radius: var(--radius-full);
+      transition: background var(--transition), transform var(--transition);
+      letter-spacing: 0.01em;
+    }
+    .splash-btn:hover { background: var(--color-primary-hover); }
+    .splash-btn:active { transform: scale(0.97); }
+
+    /* ======== HEADER ======== */
+    .app-header {
+      flex-shrink: 0;
+      padding: var(--space-4) var(--space-5);
+      background: var(--color-surface);
+      border-bottom: 1px solid var(--color-divider);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .header-logo {
+      display: flex; align-items: center; gap: var(--space-2);
+    }
+    .header-logo-icon {
+      width: 28px; height: 28px;
+      background: var(--color-primary-dim);
+      border: 1px solid var(--color-primary);
+      border-radius: var(--radius-md);
+      display: flex; align-items: center; justify-content: center;
+    }
+    .header-logo-icon svg { width: 16px; height: 16px; }
+    .header-title {
+      font-size: var(--text-base);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+    .header-title span { color: var(--color-primary); }
+    .header-actions { display: flex; gap: var(--space-2); }
+    .header-btn {
+      width: 36px; height: 36px;
+      background: var(--color-surface-offset);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-md);
+      display: flex; align-items: center; justify-content: center;
+      transition: background var(--transition);
+    }
+    .header-btn:hover { background: var(--color-surface-dynamic); }
+    .header-btn svg { width: 18px; height: 18px; stroke: var(--color-text-muted); }
+
+    /* ======== BOTTOM NAV ======== */
+    .bottom-nav {
+      flex-shrink: 0;
+      display: flex;
+      background: var(--color-surface);
+      border-top: 1px solid var(--color-divider);
+      padding: var(--space-2) var(--space-4) var(--space-4);
+    }
+    .nav-item {
+      flex: 1;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      gap: 4px;
+      padding: var(--space-2) var(--space-1);
+      border-radius: var(--radius-md);
+      transition: background var(--transition);
+      font-size: 10px;
+      color: var(--color-text-faint);
+      font-weight: 500;
+    }
+    .nav-item svg { width: 22px; height: 22px; stroke: currentColor; }
+    .nav-item.active { color: var(--color-primary); background: var(--color-primary-dim); }
+    .nav-item:not(.active):hover { background: var(--color-surface-offset); color: var(--color-text-muted); }
+
+    /* ======== CONTENT WRAPPER ======== */
+    .screen-content {
+      flex: 1;
+      overflow-y: auto;
+      overflow-x: hidden;
+      padding: var(--space-4) var(--space-5);
+      scrollbar-width: none;
+    }
+    .screen-content::-webkit-scrollbar { display: none; }
+
+    /* ======== HOME SCREEN ======== */
+    .section-header {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: var(--space-3);
+    }
+    .section-label {
+      font-size: var(--text-xs);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--color-text-muted);
+    }
+    .section-count {
+      font-size: var(--text-xs);
+      font-weight: 600;
+      background: var(--color-surface-offset);
+      color: var(--color-text-muted);
+      padding: 2px 8px;
+      border-radius: var(--radius-full);
+      font-family: var(--font-mono);
+    }
+
+    /* Stats strip */
+    .stats-strip {
+      display: grid; grid-template-columns: repeat(3, 1fr);
+      gap: var(--space-3);
+      margin-bottom: var(--space-5);
+    }
+    .stat-card {
+      background: var(--color-surface);
+      border: 1px solid var(--color-divider);
+      border-radius: var(--radius-lg);
+      padding: var(--space-3) var(--space-4);
+      display: flex; flex-direction: column; gap: 2px;
+    }
+    .stat-value {
+      font-family: var(--font-mono);
+      font-size: var(--text-lg);
+      font-weight: 700;
+      color: var(--color-text);
+      line-height: 1.2;
+    }
+    .stat-label {
+      font-size: 10px;
+      color: var(--color-text-faint);
+      font-weight: 500;
+      letter-spacing: 0.02em;
+    }
+    .stat-card.accent .stat-value { color: var(--color-primary); }
+    .stat-card.warn   .stat-value { color: var(--color-warning); }
+    .stat-card.danger .stat-value { color: var(--color-danger); }
+
+    /* Revision card */
+    .revision-card {
+      background: var(--color-surface);
+      border: 1px solid var(--color-divider);
+      border-radius: var(--radius-lg);
+      padding: var(--space-4);
+      margin-bottom: var(--space-3);
+      display: flex; flex-direction: column; gap: var(--space-2);
+      cursor: pointer;
+      transition: border-color var(--transition), background var(--transition);
+      position: relative;
+      overflow: hidden;
+    }
+    .revision-card::before {
+      content: '';
+      position: absolute;
+      left: 0; top: 0; bottom: 0;
+      width: 3px;
+      border-radius: 3px 0 0 3px;
+    }
+    .revision-card.status-green { border-color: rgba(34, 197, 94, 0.2); }
+    .revision-card.status-green::before { background: var(--color-success); }
+    .revision-card.status-yellow { border-color: rgba(245, 158, 11, 0.2); }
+    .revision-card.status-yellow::before { background: var(--color-warning); }
+    .revision-card.status-red { border-color: rgba(239, 68, 68, 0.2); }
+    .revision-card.status-red::before { background: var(--color-danger); }
+    .revision-card:hover { border-color: var(--color-border); background: var(--color-surface-2); }
+
+    .card-top { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-3); }
+    .card-subject {
+      font-size: var(--text-xs);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--color-primary);
+    }
+    .card-topic {
+      font-size: var(--text-sm);
+      font-weight: 600;
+      color: var(--color-text);
+      margin-top: 2px;
+    }
+    .card-stage-badge {
+      flex-shrink: 0;
+      font-size: 10px;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: var(--radius-full);
+      font-family: var(--font-mono);
+      white-space: nowrap;
+    }
+    .badge-pending { background: var(--color-warning-dim); color: var(--color-warning); }
+    .badge-done    { background: var(--color-success-dim); color: var(--color-success); }
+    .badge-overdue { background: var(--color-danger-dim);  color: var(--color-danger); }
+    .badge-upcoming { background: var(--color-info-dim); color: var(--color-info); }
+
+    .card-meta {
+      display: flex; align-items: center; gap: var(--space-3);
+      font-size: 11px;
+      color: var(--color-text-faint);
+    }
+    .card-meta-item { display: flex; align-items: center; gap: 4px; }
+    .card-meta-item svg { width: 12px; height: 12px; stroke: currentColor; }
+
+    .card-actions { display: flex; gap: var(--space-2); margin-top: var(--space-1); }
+    .card-action-btn {
+      flex: 1;
+      padding: var(--space-2) var(--space-3);
+      border-radius: var(--radius-md);
+      font-size: 11px;
+      font-weight: 600;
+      transition: background var(--transition), transform var(--transition);
+      text-align: center;
+    }
+    .card-action-btn:active { transform: scale(0.97); }
+    .btn-mark-done { background: var(--color-success-dim); color: var(--color-success); border: 1px solid rgba(34,197,94,0.2); }
+    .btn-mark-done:hover { background: rgba(34,197,94,0.2); }
+    .btn-snooze { background: var(--color-surface-offset); color: var(--color-text-muted); border: 1px solid var(--color-border); }
+    .btn-snooze:hover { background: var(--color-surface-dynamic); }
+
+    /* FAB */
+    .fab {
+      position: absolute;
+      bottom: var(--space-4);
+      right: var(--space-5);
+      width: 52px; height: 52px;
+      background: var(--color-primary);
+      border-radius: var(--radius-full);
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 4px 20px rgba(0,212,170,0.35);
+      transition: background var(--transition), transform var(--transition), box-shadow var(--transition);
+      z-index: 10;
+    }
+    .fab:hover { background: var(--color-primary-hover); box-shadow: 0 6px 28px rgba(0,212,170,0.45); }
+    .fab:active { transform: scale(0.94); }
+    .fab svg { width: 24px; height: 24px; stroke: var(--color-text-inverse); }
+
+    /* Section gap */
+    .section-gap { margin-bottom: var(--space-5); }
+
+    /* Empty state */
+    .empty-state {
+      display: flex; flex-direction: column; align-items: center;
+      text-align: center; padding: var(--space-8) var(--space-6);
+      color: var(--color-text-muted);
+    }
+    .empty-state-icon {
+      width: 52px; height: 52px;
+      background: var(--color-surface-offset);
+      border-radius: var(--radius-xl);
+      display: flex; align-items: center; justify-content: center;
+      margin-bottom: var(--space-4);
+    }
+    .empty-state-icon svg { width: 26px; height: 26px; stroke: var(--color-text-faint); }
+    .empty-state h3 { font-size: var(--text-sm); font-weight: 600; color: var(--color-text); margin-bottom: var(--space-2); }
+    .empty-state p { font-size: var(--text-xs); max-width: 26ch; color: var(--color-text-muted); }
+
+    /* ======== ADD TOPIC SCREEN ======== */
+    .form-group { margin-bottom: var(--space-5); }
+    .form-label {
+      display: block;
+      font-size: var(--text-xs);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--color-text-muted);
+      margin-bottom: var(--space-2);
+    }
+    .form-input {
+      width: 100%;
+      background: var(--color-surface);
+      border: 1.5px solid var(--color-border);
+      border-radius: var(--radius-lg);
+      padding: var(--space-4);
+      font-size: var(--text-base);
+      color: var(--color-text);
+      outline: none;
+      transition: border-color var(--transition), box-shadow var(--transition);
+    }
+    .form-input::placeholder { color: var(--color-text-faint); }
+    .form-input:focus {
+      border-color: var(--color-primary);
+      box-shadow: 0 0 0 3px var(--color-primary-dim);
+    }
+
+    /* Subject chips */
+    .subject-chips { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-top: var(--space-3); }
+    .subject-chip {
+      padding: var(--space-2) var(--space-4);
+      border-radius: var(--radius-full);
+      font-size: var(--text-xs);
+      font-weight: 600;
+      background: var(--color-surface-offset);
+      border: 1px solid var(--color-border);
+      color: var(--color-text-muted);
+      transition: background var(--transition), border-color var(--transition), color var(--transition);
+    }
+    .subject-chip:hover, .subject-chip.active {
+      background: var(--color-primary-dim);
+      border-color: var(--color-primary);
+      color: var(--color-primary);
+    }
+
+    /* Save button */
+    .btn-primary {
+      width: 100%;
+      background: var(--color-primary);
+      color: var(--color-text-inverse);
+      font-weight: 700;
+      font-size: var(--text-base);
+      padding: var(--space-4);
+      border-radius: var(--radius-lg);
+      transition: background var(--transition), transform var(--transition);
+      letter-spacing: 0.01em;
+    }
+    .btn-primary:hover { background: var(--color-primary-hover); }
+    .btn-primary:active { transform: scale(0.98); }
+    .btn-primary:disabled { background: var(--color-surface-dynamic); color: var(--color-text-faint); cursor: not-allowed; transform: none; }
+
+    /* Revision preview */
+    .revision-preview {
+      background: var(--color-surface);
+      border: 1px solid var(--color-divider);
+      border-radius: var(--radius-lg);
+      padding: var(--space-4);
+      margin-bottom: var(--space-5);
+    }
+    .preview-title {
+      font-size: var(--text-xs);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--color-text-muted);
+      margin-bottom: var(--space-3);
+    }
+    .preview-timeline { display: flex; flex-direction: column; gap: var(--space-2); }
+    .preview-item {
+      display: flex; align-items: center; gap: var(--space-3);
+      font-size: var(--text-xs);
+    }
+    .preview-dot {
+      width: 8px; height: 8px; flex-shrink: 0;
+      background: var(--color-primary);
+      border-radius: var(--radius-full);
+      position: relative;
+    }
+    .preview-dot::after {
+      content: '';
+      position: absolute;
+      left: 3px; top: 8px;
+      width: 2px; height: 14px;
+      background: var(--color-divider);
+    }
+    .preview-item:last-child .preview-dot::after { display: none; }
+    .preview-day { color: var(--color-text); font-weight: 500; min-width: 60px; }
+    .preview-time { color: var(--color-text-faint); font-family: var(--font-mono); font-size: 10px; }
+
+    /* Success toast */
+    .toast {
+      position: absolute;
+      bottom: 70px; left: var(--space-5); right: var(--space-5);
+      background: var(--color-success);
+      color: #fff;
+      padding: var(--space-3) var(--space-4);
+      border-radius: var(--radius-lg);
+      font-size: var(--text-sm);
+      font-weight: 600;
+      text-align: center;
+      z-index: 100;
+      opacity: 0;
+      transform: translateY(10px);
+      transition: opacity 300ms ease, transform 300ms ease;
+      pointer-events: none;
+      box-shadow: var(--shadow-md);
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    /* ======== DETAIL SCREEN ======== */
+    .back-row {
+      display: flex; align-items: center; gap: var(--space-3);
+      padding: var(--space-4) var(--space-5);
+      background: var(--color-surface);
+      border-bottom: 1px solid var(--color-divider);
+    }
+    .back-btn {
+      width: 32px; height: 32px;
+      background: var(--color-surface-offset);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-md);
+      display: flex; align-items: center; justify-content: center;
+    }
+    .back-btn svg { width: 18px; height: 18px; stroke: var(--color-text-muted); }
+    .back-title { font-size: var(--text-sm); font-weight: 600; color: var(--color-text); }
+    .delete-topic-btn {
+      margin-left: auto;
+      width: 32px; height: 32px;
+      background: var(--color-danger-dim);
+      border: 1px solid rgba(239,68,68,0.3);
+      border-radius: var(--radius-md);
+      display: flex; align-items: center; justify-content: center;
+      transition: background var(--transition), transform var(--transition);
+    }
+    .delete-topic-btn:hover { background: rgba(239,68,68,0.22); }
+    .delete-topic-btn:active { transform: scale(0.94); }
+    .delete-topic-btn svg { width: 16px; height: 16px; stroke: var(--color-danger); }
+
+    .detail-hero {
+      padding: var(--space-5);
+      background: var(--color-surface);
+      border-bottom: 1px solid var(--color-divider);
+    }
+    .detail-subject-tag {
+      display: inline-block;
+      font-size: var(--text-xs);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--color-primary);
+      background: var(--color-primary-dim);
+      padding: 3px 10px;
+      border-radius: var(--radius-full);
+      margin-bottom: var(--space-2);
+    }
+    .detail-topic { font-size: var(--text-xl); font-weight: 700; letter-spacing: -0.02em; margin-bottom: var(--space-3); }
+    .detail-meta-row { display: flex; gap: var(--space-4); flex-wrap: wrap; }
+    .detail-meta {
+      font-size: var(--text-xs); color: var(--color-text-muted);
+      display: flex; align-items: center; gap: 5px;
+    }
+    .detail-meta svg { width: 13px; height: 13px; stroke: currentColor; }
+
+    /* Memory strength buttons */
+    .strength-row {
+      display: grid; grid-template-columns: repeat(3, 1fr);
+      gap: var(--space-3);
+      padding: var(--space-4) var(--space-5);
+      background: var(--color-surface);
+      border-bottom: 1px solid var(--color-divider);
+    }
+    .strength-btn {
+      padding: var(--space-3) var(--space-2);
+      border-radius: var(--radius-lg);
+      font-size: 11px;
+      font-weight: 600;
+      text-align: center;
+      border: 1.5px solid transparent;
+      transition: background var(--transition), border-color var(--transition), transform var(--transition);
+    }
+    .strength-btn:active { transform: scale(0.96); }
+    .strength-btn .emoji { display: block; font-size: 20px; margin-bottom: 4px; }
+    .strength-strong { background: var(--color-success-dim); color: var(--color-success); border-color: rgba(34,197,94,0.25); }
+    .strength-strong:hover { background: rgba(34,197,94,0.2); }
+    .strength-medium { background: var(--color-warning-dim); color: var(--color-warning); border-color: rgba(245,158,11,0.25); }
+    .strength-medium:hover { background: rgba(245,158,11,0.2); }
+    .strength-weak { background: var(--color-danger-dim); color: var(--color-danger); border-color: rgba(239,68,68,0.25); }
+    .strength-weak:hover { background: rgba(239,68,68,0.2); }
+
+    /* Timeline list */
+    .timeline-list { padding: var(--space-4) var(--space-5); flex: 1; overflow-y: auto; scrollbar-width: none; }
+    .timeline-list::-webkit-scrollbar { display: none; }
+    .timeline-item {
+      display: flex; gap: var(--space-4);
+      padding-bottom: var(--space-4);
+      position: relative;
+    }
+    .timeline-item:not(:last-child)::after {
+      content: '';
+      position: absolute;
+      left: 11px; top: 22px; bottom: 0;
+      width: 1.5px;
+      background: var(--color-divider);
+    }
+    .timeline-dot {
+      width: 24px; height: 24px; flex-shrink: 0;
+      border-radius: var(--radius-full);
+      display: flex; align-items: center; justify-content: center;
+      margin-top: 2px;
+      position: relative; z-index: 1;
+    }
+    .dot-done { background: var(--color-success-dim); border: 1.5px solid var(--color-success); }
+    .dot-pending { background: var(--color-warning-dim); border: 1.5px solid var(--color-warning); }
+    .dot-future { background: var(--color-surface-offset); border: 1.5px solid var(--color-border); }
+    .dot-done svg { width: 13px; height: 13px; stroke: var(--color-success); }
+    .dot-pending svg { width: 13px; height: 13px; stroke: var(--color-warning); }
+    .dot-future svg { width: 13px; height: 13px; stroke: var(--color-text-faint); }
+
+    .timeline-info { flex: 1; }
+    .timeline-stage { font-size: var(--text-xs); font-weight: 600; color: var(--color-text); }
+    .timeline-date { font-size: 11px; color: var(--color-text-muted); font-family: var(--font-mono); }
+    .timeline-status { font-size: 10px; font-weight: 600; margin-top: 2px; }
+    .tl-done { color: var(--color-success); }
+    .tl-pending { color: var(--color-warning); }
+    .tl-future { color: var(--color-text-faint); }
+
+    /* ======== STREAK BANNER ======== */
+    .streak-banner {
+      margin: var(--space-4) var(--space-5) 0;
+      background: linear-gradient(135deg, rgba(0,212,170,0.10) 0%, rgba(0,212,170,0.04) 100%);
+      border: 1px solid rgba(0,212,170,0.22);
+      border-radius: var(--radius-lg);
+      padding: var(--space-4) var(--space-5);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-3);
+    }
+    .streak-left { display: flex; align-items: center; gap: var(--space-3); }
+    .streak-flame { font-size: 28px; line-height: 1; }
+    .streak-count { font-size: clamp(1.6rem, 5vw, 2rem); font-weight: 800; font-family: var(--font-mono); color: var(--color-primary); line-height: 1; }
+    .streak-label { font-size: var(--text-xs); color: var(--color-text-muted); font-weight: 600; margin-top: 2px; }
+    .streak-right { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
+    .streak-best { font-size: 10px; color: var(--color-text-faint); font-family: var(--font-mono); }
+    .streak-best span { color: var(--color-warning); font-weight: 700; }
+    .streak-dots { display: flex; gap: 4px; }
+    .streak-dot {
+      width: 8px; height: 8px; border-radius: 50%;
+      background: var(--color-surface-offset); border: 1px solid var(--color-border);
+    }
+    .streak-dot.done { background: var(--color-primary); border-color: var(--color-primary); }
+    .streak-dot.today-partial { background: var(--color-warning); border-color: var(--color-warning); }
+
+    /* ======== 360R TRACKER ======== */
+    .tracker-360 {
+      margin: var(--space-4) var(--space-5) 0;
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-lg);
+      padding: var(--space-4) var(--space-5);
+      cursor: pointer;
+      transition: border-color var(--transition), background var(--transition);
+    }
+    .tracker-360:hover { border-color: var(--color-primary); background: var(--color-surface-2); }
+    .tracker-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: var(--space-3); }
+    .tracker-title { font-size: var(--text-xs); font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--color-text-muted); }
+    .tracker-title span { color: var(--color-primary); }
+    .tracker-caret { color: var(--color-text-faint); font-size: 11px; }
+    .tracker-pillars { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-3); }
+    .pillar-card {
+      background: var(--color-surface-offset);
+      border-radius: var(--radius-md);
+      padding: var(--space-3);
+      text-align: center;
+      border: 1.5px solid var(--color-border);
+      transition: border-color var(--transition);
+    }
+    .pillar-card.done { border-color: rgba(34,197,94,0.4); background: rgba(34,197,94,0.06); }
+    .pillar-card.partial { border-color: rgba(245,158,11,0.4); background: rgba(245,158,11,0.06); }
+    .pillar-icon { font-size: 18px; margin-bottom: 4px; }
+    .pillar-name { font-size: 9px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.07em; color: var(--color-text-faint); margin-bottom: 2px; }
+    .pillar-val { font-size: var(--text-xs); font-weight: 700; font-family: var(--font-mono); color: var(--color-text); }
+    .pillar-goal { font-size: 9px; color: var(--color-text-faint); }
+    .pillar-checkmark { display: inline-block; width: 14px; height: 14px; border-radius: 50%; background: var(--color-success); color: white; font-size: 9px; line-height: 14px; text-align: center; margin-left: 3px; vertical-align: middle; }
+
+    /* ======== MONTH MODAL ======== */
+    .month-modal-overlay {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.75); z-index: 200;
+      display: flex; align-items: flex-end; justify-content: center;
+      opacity: 0; pointer-events: none; transition: opacity 200ms ease;
+    }
+    .month-modal-overlay.show { opacity: 1; pointer-events: all; }
+    .month-modal {
+      background: var(--color-surface);
+      border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+      width: 100%; max-width: 440px;
+      padding: var(--space-5) var(--space-5) var(--space-8);
+      transform: translateY(60px); transition: transform 220ms cubic-bezier(0.16,1,0.3,1);
+      max-height: 90vh; overflow-y: auto;
+    }
+    .month-modal-overlay.show .month-modal { transform: translateY(0); }
+    .month-modal-handle { width: 36px; height: 4px; border-radius: 2px; background: var(--color-border); margin: 0 auto var(--space-5); }
+    .month-modal-title { font-size: var(--text-base); font-weight: 700; color: var(--color-text); margin-bottom: 4px; }
+    .month-modal-sub { font-size: var(--text-xs); color: var(--color-text-muted); margin-bottom: var(--space-5); }
+    .month-legend { display: flex; gap: var(--space-4); flex-wrap: wrap; margin-bottom: var(--space-4); }
+    .legend-item { display: flex; align-items: center; gap: 6px; font-size: 10px; color: var(--color-text-muted); font-weight: 600; }
+    .legend-dot { width: 10px; height: 10px; border-radius: 3px; }
+    .month-grid-header { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; margin-bottom: 4px; }
+    .month-grid-header div { text-align: center; font-size: 9px; font-weight: 700; color: var(--color-text-faint); text-transform: uppercase; }
+    .month-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 3px; }
+    .month-cell {
+      aspect-ratio: 1; border-radius: 6px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 10px; font-family: var(--font-mono); font-weight: 600;
+      color: var(--color-text-faint);
+      background: var(--color-surface-offset);
+      border: 1px solid transparent;
+      position: relative;
+    }
+    .month-cell.future { opacity: 0.35; }
+    .month-cell.today { border-color: var(--color-primary); color: var(--color-primary); }
+    .month-cell.full-360 { background: rgba(0,212,170,0.18); color: var(--color-primary); border-color: rgba(0,212,170,0.35); }
+    .month-cell.partial-360 { background: rgba(245,158,11,0.14); color: var(--color-warning); border-color: rgba(245,158,11,0.3); }
+    .month-cell.revision-only { background: rgba(59,130,246,0.12); color: var(--color-info); border-color: rgba(59,130,246,0.25); }
+    .month-cell.empty-past { background: rgba(239,68,68,0.07); }
+    .month-detail-section { margin-top: var(--space-5); border-top: 1px solid var(--color-divider); padding-top: var(--space-4); }
+    .month-detail-title { font-size: var(--text-xs); font-weight: 700; text-transform: uppercase; letter-spacing: 0.07em; color: var(--color-text-muted); margin-bottom: var(--space-3); }
+    .month-streak-row { display: flex; gap: var(--space-4); }
+    .month-streak-box { flex: 1; background: var(--color-surface-offset); border-radius: var(--radius-md); padding: var(--space-3); text-align: center; }
+    .month-streak-num { font-size: var(--text-xl); font-weight: 800; font-family: var(--font-mono); color: var(--color-primary); }
+    .month-streak-lbl { font-size: 10px; color: var(--color-text-muted); font-weight: 600; margin-top: 2px; }
+    .month-streak-box.best .month-streak-num { color: var(--color-warning); }
+    .pillar-log-row { margin-top: var(--space-4); }
+    .pillar-log-label { font-size: var(--text-xs); font-weight: 600; color: var(--color-text-muted); margin-bottom: var(--space-3); }
+    .pillar-log-form { display: flex; flex-direction: column; gap: var(--space-3); }
+    .pillar-log-item { display: flex; align-items: center; justify-content: space-between; background: var(--color-surface-offset); border-radius: var(--radius-md); padding: var(--space-3) var(--space-4); }
+    .pillar-log-name { font-size: var(--text-xs); font-weight: 600; color: var(--color-text); display: flex; align-items: center; gap: 6px; }
+    .pillar-counter { display: flex; align-items: center; gap: var(--space-2); }
+    .pillar-counter-btn { width: 28px; height: 28px; border-radius: var(--radius-md); background: var(--color-surface); border: 1px solid var(--color-border); color: var(--color-text); font-size: 16px; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: background var(--transition); }
+    .pillar-counter-btn:hover { background: var(--color-surface-dynamic); }
+    .pillar-counter-val { font-size: var(--text-sm); font-weight: 700; font-family: var(--font-mono); color: var(--color-text); min-width: 32px; text-align: center; }
+    .pillar-counter-goal { font-size: 10px; color: var(--color-text-faint); }
+    .save-day-btn { width: 100%; margin-top: var(--space-4); padding: var(--space-3); border-radius: var(--radius-md); background: var(--color-primary); color: var(--color-text-inverse); font-size: var(--text-sm); font-weight: 700; cursor: pointer; border: none; transition: background var(--transition); }
+    .save-day-btn:hover { background: var(--color-primary-hover); }
+
+    /* ======== SEARCH / STATS SCREEN ======== */
+    .search-bar {
+      padding: var(--space-4) var(--space-5);
+      background: var(--color-surface);
+      border-bottom: 1px solid var(--color-divider);
+    }
+    .search-input-wrap {
+      position: relative;
+    }
+    .search-input {
+      width: 100%;
+      background: var(--color-surface-offset);
+      border: 1.5px solid var(--color-border);
+      border-radius: var(--radius-full);
+      padding: var(--space-3) var(--space-4) var(--space-3) calc(var(--space-4) + 24px);
+      font-size: var(--text-sm);
+      color: var(--color-text);
+      outline: none;
+      transition: border-color var(--transition);
+    }
+    .search-input::placeholder { color: var(--color-text-faint); }
+    .search-input:focus { border-color: var(--color-primary); }
+    .search-icon {
+      position: absolute; left: var(--space-4); top: 50%; transform: translateY(-50%);
+      width: 16px; height: 16px; stroke: var(--color-text-faint);
+    }
+
+    /* Filter row */
+    .filter-row {
+      display: flex; gap: var(--space-2); overflow-x: auto; padding: var(--space-3) var(--space-5);
+      scrollbar-width: none;
+    }
+    .filter-row::-webkit-scrollbar { display: none; }
+    .filter-chip {
+      flex-shrink: 0;
+      padding: var(--space-1) var(--space-4);
+      border-radius: var(--radius-full);
+      font-size: var(--text-xs);
+      font-weight: 600;
+      background: var(--color-surface-offset);
+      border: 1px solid var(--color-border);
+      color: var(--color-text-muted);
+      transition: all var(--transition);
+    }
+    .filter-chip.active {
+      background: var(--color-primary-dim);
+      border-color: var(--color-primary);
+      color: var(--color-primary);
+    }
+
+    /* Progress bar */
+    .progress-section { padding: var(--space-4) var(--space-5); border-bottom: 1px solid var(--color-divider); }
+    .progress-label { font-size: var(--text-xs); font-weight: 600; color: var(--color-text-muted); margin-bottom: var(--space-2); display: flex; justify-content: space-between; }
+    .progress-bar-bg { height: 6px; background: var(--color-surface-offset); border-radius: var(--radius-full); overflow: hidden; }
+    .progress-bar-fill { height: 100%; background: var(--color-primary); border-radius: var(--radius-full); transition: width 600ms cubic-bezier(0.16,1,0.3,1); }
+
+    /* Topic row in list */
+    .topic-row {
+      padding: var(--space-4) var(--space-5);
+      border-bottom: 1px solid var(--color-divider);
+      display: flex; align-items: center; gap: var(--space-3);
+      cursor: pointer;
+      transition: background var(--transition);
+    }
+    .topic-row:hover { background: var(--color-surface); }
+    .topic-row-dot {
+      width: 10px; height: 10px; flex-shrink: 0;
+      border-radius: var(--radius-full);
+    }
+    .topic-row-info { flex: 1; min-width: 0; }
+    .topic-row-subject { font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; color: var(--color-primary); }
+    .topic-row-topic { font-size: var(--text-sm); font-weight: 500; color: var(--color-text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .topic-row-meta { font-size: 10px; color: var(--color-text-faint); }
+    .topic-row-badge { flex-shrink: 0; }
+    .arrow-icon { width: 16px; height: 16px; stroke: var(--color-text-faint); flex-shrink: 0; }
+
+    /* ======== NOTIFICATION OVERLAY ======== */
+    .notification-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(0,0,0,0.7);
+      backdrop-filter: blur(4px);
+      z-index: 200;
+      display: none;
+      align-items: flex-start;
+      justify-content: center;
+      padding: var(--space-8) var(--space-4) 0;
+    }
+    .notification-overlay.show { display: flex; }
+    .notification-card {
+      width: 100%;
+      background: var(--color-surface-2);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-xl);
+      padding: var(--space-4);
+      box-shadow: var(--shadow-lg);
+      animation: slideDown 300ms cubic-bezier(0.16,1,0.3,1);
+    }
+    @keyframes slideDown {
+      from { opacity: 0; transform: translateY(-20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .notif-header { display: flex; align-items: center; gap: var(--space-3); margin-bottom: var(--space-3); }
+    .notif-app-icon {
+      width: 32px; height: 32px;
+      background: var(--color-primary-dim);
+      border: 1px solid var(--color-primary);
+      border-radius: var(--radius-md);
+      display: flex; align-items: center; justify-content: center;
+    }
+    .notif-app-icon svg { width: 16px; height: 16px; stroke: var(--color-primary); }
+    .notif-app-name { font-size: var(--text-xs); font-weight: 600; color: var(--color-text-muted); }
+    .notif-time { font-size: 10px; color: var(--color-text-faint); margin-left: auto; font-family: var(--font-mono); }
+    .notif-title { font-size: var(--text-sm); font-weight: 700; color: var(--color-text); margin-bottom: 4px; }
+    .notif-body { font-size: var(--text-xs); color: var(--color-text-muted); margin-bottom: var(--space-3); }
+    .notif-actions { display: flex; gap: var(--space-2); }
+    .notif-btn {
+      flex: 1; padding: var(--space-2) var(--space-3);
+      border-radius: var(--radius-md);
+      font-size: 11px; font-weight: 600; text-align: center;
+      transition: background var(--transition);
+    }
+    .notif-done { background: var(--color-success-dim); color: var(--color-success); }
+    .notif-done:hover { background: rgba(34,197,94,0.2); }
+    .notif-snooze { background: var(--color-surface-dynamic); color: var(--color-text-muted); }
+    .notif-snooze:hover { background: var(--color-surface-offset); }
+    .notif-close { background: none; color: var(--color-text-faint); font-size: 11px; }
+    .notif-close:hover { color: var(--color-text-muted); }
+
+    /* ======== SCREEN TITLE ======== */
+    .screen-title-bar {
+      padding: var(--space-4) var(--space-5) var(--space-3);
+    }
+    .screen-main-title { font-size: var(--text-xl); font-weight: 700; letter-spacing: -0.02em; }
+    .screen-sub { font-size: var(--text-xs); color: var(--color-text-muted); margin-top: 2px; }
+
+    /* Pull to mark all done */
+    .mark-all-btn {
+      display: flex; align-items: center; gap: var(--space-2);
+      padding: var(--space-2) var(--space-4);
+      background: var(--color-surface-offset);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-full);
+      font-size: var(--text-xs);
+      font-weight: 600;
+      color: var(--color-text-muted);
+      transition: all var(--transition);
+    }
+    .mark-all-btn:hover { border-color: var(--color-success); color: var(--color-success); background: var(--color-success-dim); }
+    .mark-all-btn svg { width: 14px; height: 14px; stroke: currentColor; }
+  </style>
+</head>
+<body>
+
+<!-- ======== PHONE SHELL ======== -->
+<div class="phone-shell">
+
+  <!-- Status bar -->
+  <div class="phone-notch">
+    <span class="notch-time" id="currentTime">9:41</span>
+    <div class="notch-icons">
+      <svg class="notch-icon" viewBox="0 0 24 24"><path d="M1.5 8.5c2.8-2.8 6.6-4.5 10.5-4.5s7.7 1.7 10.5 4.5M4.5 11.5c1.9-1.9 4.4-3 7.5-3s5.6 1.1 7.5 3M7.5 14.5c1-1 2.7-1.5 4.5-1.5s3.5.5 4.5 1.5M12 17.5l.01 0" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>
+      <svg class="notch-icon" viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="10" rx="2" stroke="currentColor" stroke-width="2" fill="none"/><rect x="4" y="9" width="13" height="6" rx="1" fill="currentColor"/><path d="M22 11.5v1" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    </div>
+  </div>
+
+  <!-- Phone screen area -->
+  <div class="phone-screen">
+
+    <!-- NOTIFICATION OVERLAY -->
+    <div class="notification-overlay" id="notifOverlay">
+      <div class="notification-card">
+        <div class="notif-header">
+          <div class="notif-app-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
+            </svg>
+          </div>
+          <div>
+            <div class="notif-app-name">ReviseFlow</div>
+          </div>
+          <span class="notif-time" id="notifTime">Now</span>
+        </div>
+        <div class="notif-title">Time to Revise 📚</div>
+        <div class="notif-body" id="notifBody">Revise: Mathematics - Integration</div>
+        <div class="notif-actions">
+          <button class="notif-btn notif-done" onclick="handleNotifDone()">✓ Mark Done</button>
+          <button class="notif-btn notif-snooze" onclick="handleNotifSnooze()">⏱ Snooze 1 Hour</button>
+          <button class="notif-close" onclick="closeNotif()">✕</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== SPLASH SCREEN ===== -->
+    <div class="screen active" id="splash">
+      <div style="display:flex;flex-direction:column;align-items:center;text-align:center;gap:var(--space-3);padding:var(--space-8);">
+        <div class="splash-logo">
+          <svg viewBox="0 0 44 44" fill="none" stroke="var(--color-primary)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M8 37A5 5 0 0 1 13 32H36"/>
+            <path d="M13 5H36v32H13A5 5 0 0 1 8 32V10A5 5 0 0 1 13 5z"/>
+            <path d="M16 14h12M16 19h8M28 25l-6 6-3-3" stroke-width="2"/>
+          </svg>
+        </div>
+        <div>
+          <div class="splash-title">Revise<span>Flow</span></div>
+          <div class="splash-tagline" style="margin-top:var(--space-2);">Remember What You Study</div>
+        </div>
+        <div style="margin-top:var(--space-6);display:flex;flex-direction:column;align-items:center;gap:var(--space-3);">
+          <div style="font-size:var(--text-xs);color:var(--color-text-faint);max-width:24ch;line-height:1.6;">Spaced repetition. Smart scheduling. Zero distractions.</div>
+        </div>
+        <button class="splash-btn" onclick="navigateTo('home')">Get Started →</button>
+      </div>
+    </div>
+
+    <!-- ===== HOME SCREEN ===== -->
+    <div class="screen" id="home" style="flex-direction:column;">
+      <div class="app-header">
+        <div class="header-logo">
+          <div class="header-logo-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="var(--color-primary)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
+            </svg>
+          </div>
+          <span class="header-title">Revise<span>Flow</span></span>
+        </div>
+        <div class="header-actions">
+          <button class="header-btn" onclick="showNotifDemo()" title="Test notification">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="screen-content" style="padding-bottom: 80px;">
+        <div class="screen-title-bar">
+          <div class="screen-main-title">Today's Plan</div>
+          <div class="screen-sub" id="todayDate">Loading...</div>
+        </div>
+
+        <!-- Stats -->
+        <div class="stats-strip">
+          <div class="stat-card warn">
+            <div class="stat-value" id="statPending">0</div>
+            <div class="stat-label">Pending</div>
+          </div>
+          <div class="stat-card accent">
+            <div class="stat-value" id="statDoneToday">0</div>
+            <div class="stat-label">Done Today</div>
+          </div>
+          <div class="stat-card danger">
+            <div class="stat-value" id="statOverdue">0</div>
+            <div class="stat-label">Overdue</div>
+          </div>
+        </div>
+
+        <!-- Streak Banner -->
+        <div class="streak-banner" id="streakBanner">
+          <div class="streak-left">
+            <div class="streak-flame">🔥</div>
+            <div>
+              <div class="streak-count" id="streakCount">0</div>
+              <div class="streak-label">Day Streak</div>
+            </div>
+          </div>
+          <div class="streak-right">
+            <div class="streak-best">Best: <span id="streakBest">0</span> days</div>
+            <div class="streak-dots" id="streakDots"></div>
+          </div>
+        </div>
+
+        <!-- 360R Tracker -->
+        <div class="tracker-360" onclick="open360Modal()">
+          <div class="tracker-header">
+            <div class="tracker-title"><span>360</span>R — Today's Fundamentals</div>
+            <div class="tracker-caret">View Month ›</div>
+          </div>
+          <div class="tracker-pillars" id="tracker360Pillars"></div>
+        </div>
+
+        <!-- Overdue -->
+        <div id="overdueSection" class="section-gap" style="display:none;">
+          <div class="section-header">
+            <span class="section-label">⚠ Overdue</span>
+            <span class="section-count" id="overdueCount">0</span>
+          </div>
+          <div id="overdueList"></div>
+        </div>
+
+        <!-- Today -->
+        <div id="todaySection" class="section-gap">
+          <div class="section-header">
+            <span class="section-label">📅 Today</span>
+            <div style="display:flex;align-items:center;gap:var(--space-2);">
+              <button class="mark-all-btn" onclick="markAllTodayDone()">
+                <svg viewBox="0 0 24 24" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                All Done
+              </button>
+              <span class="section-count" id="todayCount">0</span>
+            </div>
+          </div>
+          <div id="todayList"></div>
+        </div>
+
+        <!-- Tomorrow -->
+        <div id="tomorrowSection" class="section-gap" style="display:none;">
+          <div class="section-header">
+            <span class="section-label">🔜 Tomorrow</span>
+            <span class="section-count" id="tomorrowCount">0</span>
+          </div>
+          <div id="tomorrowList"></div>
+        </div>
+
+        <!-- Upcoming -->
+        <div id="upcomingSection" class="section-gap" style="display:none;">
+          <div class="section-header">
+            <span class="section-label">📆 Upcoming</span>
+            <span class="section-count" id="upcomingCount">0</span>
+          </div>
+          <div id="upcomingList"></div>
+        </div>
+
+        <!-- Empty home state -->
+        <div id="homeEmpty" class="empty-state" style="display:none;">
+          <div class="empty-state-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
+            </svg>
+          </div>
+          <h3>No revisions yet</h3>
+          <p>Add your first study topic to begin scheduling revisions.</p>
+        </div>
+      </div>
+
+      <!-- FAB -->
+      <button class="fab" onclick="navigateTo('add')" title="Add topic">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      </button>
+
+      <!-- Bottom nav -->
+      <div class="bottom-nav">
+        <button class="nav-item active" onclick="navigateTo('home')">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+          Home
+        </button>
+        <button class="nav-item" onclick="navigateTo('search')">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          Topics
+        </button>
+        <button class="nav-item" onclick="navigateTo('add')">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+          Add
+        </button>
+        <button class="nav-item" onclick="navigateTo('stats')">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+          Stats
+        </button>
+      </div>
+    </div>
+
+    <!-- ===== ADD TOPIC SCREEN ===== -->
+    <div class="screen" id="add" style="flex-direction:column;">
+      <div class="app-header">
+        <div class="header-logo">
+          <button class="header-btn" onclick="navigateTo('home')" style="margin-right:var(--space-2);">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+          </button>
+          <span class="header-title">Add <span>Topic</span></span>
+        </div>
+      </div>
+
+      <div class="screen-content">
+        <div class="screen-title-bar" style="padding-top:var(--space-2);">
+          <div class="screen-main-title" style="font-size:var(--text-lg);">New Study Topic</div>
+          <div class="screen-sub">Schedule your spaced revisions automatically</div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="subjectInput">Subject</label>
+          <input class="form-input" id="subjectInput" type="text" placeholder="e.g., Mathematics" autocomplete="off" oninput="updatePreview()">
+          <div class="subject-chips" id="subjectChips">
+            <button class="subject-chip" onclick="setSubject('Mathematics')">Mathematics</button>
+            <button class="subject-chip" onclick="setSubject('Physics')">Physics</button>
+            <button class="subject-chip" onclick="setSubject('Chemistry')">Chemistry</button>
+            <button class="subject-chip" onclick="setSubject('Biology')">Biology</button>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="topicInput">Topic / Chapter</label>
+          <input class="form-input" id="topicInput" type="text" placeholder="e.g., Integration" autocomplete="off" oninput="updatePreview()">
+        </div>
+
+        <!-- Revision preview -->
+        <div class="revision-preview" id="revPreview" style="display:none;">
+          <div class="preview-title">📅 Revision Schedule</div>
+          <div class="preview-timeline" id="previewTimeline"></div>
+        </div>
+
+        <button class="btn-primary" id="saveBtn" onclick="saveTopic()" disabled>
+          Save &amp; Schedule Revisions
+        </button>
+      </div>
+
+      <!-- Toast -->
+      <div class="toast" id="saveToast">✓ Revision plan created successfully.</div>
+
+      <div class="bottom-nav">
+        <button class="nav-item" onclick="navigateTo('home')">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+          Home
+        </button>
+        <button class="nav-item" onclick="navigateTo('search')">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          Topics
+        </button>
+        <button class="nav-item active" onclick="navigateTo('add')">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+          Add
+        </button>
+        <button class="nav-item" onclick="navigateTo('stats')">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+          Stats
+        </button>
+      </div>
+    </div>
+
+    <!-- ===== SEARCH / TOPICS SCREEN ===== -->
+    <div class="screen" id="search" style="flex-direction:column;">
+      <div class="app-header">
+        <div class="header-logo">
+          <div class="header-logo-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="var(--color-primary)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          </div>
+          <span class="header-title">All <span>Topics</span></span>
+        </div>
+      </div>
+
+      <div class="search-bar">
+        <div class="search-input-wrap">
+          <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input class="search-input" id="searchInput" type="text" placeholder="Search topics..." oninput="renderTopicsList()">
+        </div>
+      </div>
+
+      <div class="filter-row" id="filterRow">
+        <button class="filter-chip active" data-filter="All" onclick="setFilter('All')">All</button>
+        <button class="filter-chip" data-filter="Mathematics" onclick="setFilter('Mathematics')">Mathematics</button>
+        <button class="filter-chip" data-filter="Physics" onclick="setFilter('Physics')">Physics</button>
+        <button class="filter-chip" data-filter="Chemistry" onclick="setFilter('Chemistry')">Chemistry</button>
+        <button class="filter-chip" data-filter="Biology" onclick="setFilter('Biology')">Biology</button>
+      </div>
+
+      <div style="flex:1;overflow-y:auto;scrollbar-width:none;" id="topicsList">
+        <div class="empty-state">
+          <div class="empty-state-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="1.5" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          </div>
+          <h3>No topics yet</h3>
+          <p>Add study topics to see them here.</p>
+        </div>
+      </div>
+
+      <div class="bottom-nav">
+        <button class="nav-item" onclick="navigateTo('home')">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+          Home
+        </button>
+        <button class="nav-item active" onclick="navigateTo('search')">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          Topics
+        </button>
+        <button class="nav-item" onclick="navigateTo('add')">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+          Add
+        </button>
+        <button class="nav-item" onclick="navigateTo('stats')">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+          Stats
+        </button>
+      </div>
+    </div>
+
+    <!-- ===== STATS SCREEN ===== -->
+    <div class="screen" id="stats" style="flex-direction:column;">
+      <div class="app-header">
+        <div class="header-logo">
+          <div class="header-logo-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="var(--color-primary)" stroke-width="2.2" stroke-linecap="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+          </div>
+          <span class="header-title">My <span>Progress</span></span>
+        </div>
+      </div>
+
+      <div class="screen-content">
+        <!-- Overall progress -->
+        <div class="screen-title-bar" style="padding-top:var(--space-2);">
+          <div class="screen-main-title" style="font-size:var(--text-lg);">Revision Stats</div>
+        </div>
+
+        <div class="stats-strip">
+          <div class="stat-card accent">
+            <div class="stat-value" id="statTotalTopics">0</div>
+            <div class="stat-label">Topics</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-value" id="statTotalRevDone">0</div>
+            <div class="stat-label">Revised</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-value" id="statStreak">0</div>
+            <div class="stat-label">Streak 🔥</div>
+          </div>
+        </div>
+
+        <!-- Overall completion -->
+        <div class="progress-section">
+          <div class="progress-label">
+            <span>Overall Completion</span>
+            <span id="overallPct" style="font-family:var(--font-mono);color:var(--color-primary);">0%</span>
+          </div>
+          <div class="progress-bar-bg">
+            <div class="progress-bar-fill" id="overallProgressBar" style="width:0%;"></div>
+          </div>
+        </div>
+
+        <!-- Per subject -->
+        <div style="padding: var(--space-4) var(--space-5);" id="subjectStats">
+          <div class="section-label" style="margin-bottom:var(--space-3);">By Subject</div>
+          <div id="subjectStatsList"></div>
+        </div>
+
+        <!-- Completed topics list -->
+        <div style="padding: 0 var(--space-5) var(--space-4);">
+          <div class="section-label" style="margin-bottom:var(--space-3);">Recent Completions</div>
+          <div id="completedList"></div>
+        </div>
+      </div>
+
+      <div class="bottom-nav">
+        <button class="nav-item" onclick="navigateTo('home')">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+          Home
+        </button>
+        <button class="nav-item" onclick="navigateTo('search')">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          Topics
+        </button>
+        <button class="nav-item" onclick="navigateTo('add')">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+          Add
+        </button>
+        <button class="nav-item active" onclick="navigateTo('stats')">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+          Stats
+        </button>
+      </div>
+    </div>
+
+    <!-- ===== DETAIL SCREEN ===== -->
+    <div class="screen" id="detail" style="flex-direction:column;">
+      <div class="back-row">
+        <button class="back-btn" onclick="navigateTo('home')">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+        </button>
+        <span class="back-title">Revision Detail</span>
+        <button class="delete-topic-btn" onclick="deleteTopic()" title="Delete topic">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/>
+          </svg>
+        </button>
+      </div>
+
+      <div class="detail-hero">
+        <div class="detail-subject-tag" id="detailSubject">Mathematics</div>
+        <div class="detail-topic" id="detailTopic">Integration</div>
+        <div class="detail-meta-row">
+          <div class="detail-meta">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+            Added <span id="detailAdded">Today</span>
+          </div>
+          <div class="detail-meta">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+            <span id="detailNextRev">Next: Today 8 PM</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Memory strength -->
+      <div style="padding:var(--space-3) var(--space-5);background:var(--color-surface);border-bottom:1px solid var(--color-divider);">
+        <div style="font-size:var(--text-xs);font-weight:600;text-transform:uppercase;letter-spacing:0.07em;color:var(--color-text-muted);margin-bottom:var(--space-3);">How well do you know this?</div>
+        <div class="strength-row" style="padding:0;border:none;background:none;">
+          <button class="strength-btn strength-strong" onclick="setStrength('strong')">
+            <span class="emoji">✅</span>Strong
+          </button>
+          <button class="strength-btn strength-medium" onclick="setStrength('medium')">
+            <span class="emoji">⚠️</span>Medium
+          </button>
+          <button class="strength-btn strength-weak" onclick="setStrength('weak')">
+            <span class="emoji">❌</span>Weak
+          </button>
+        </div>
+      </div>
+
+      <div class="timeline-list" id="detailTimeline"></div>
+
+      <div class="toast" id="detailToast" style="bottom:80px;"></div>
+    </div>
+
+    <!-- ===== 360R MONTH MODAL ===== -->
+    <div class="month-modal-overlay" id="monthModalOverlay" onclick="closeMonthModal(event)">
+      <div class="month-modal" id="monthModal">
+        <div class="month-modal-handle"></div>
+        <div class="month-modal-title" id="modalMonthTitle">May 2025</div>
+        <div class="month-modal-sub">3 Lectures · 60 Questions · Revision = <strong style="color:var(--color-primary)">360R ✓</strong></div>
+
+        <div class="month-legend">
+          <div class="legend-item"><div class="legend-dot" style="background:rgba(0,212,170,0.5);"></div>Full 360R</div>
+          <div class="legend-item"><div class="legend-dot" style="background:rgba(245,158,11,0.5);"></div>Partial</div>
+          <div class="legend-item"><div class="legend-dot" style="background:rgba(59,130,246,0.4);"></div>Revision only</div>
+          <div class="legend-item"><div class="legend-dot" style="background:rgba(239,68,68,0.2);"></div>Missed</div>
+        </div>
+
+        <div class="month-grid-header">
+          <div>Su</div><div>Mo</div><div>Tu</div><div>We</div><div>Th</div><div>Fr</div><div>Sa</div>
+        </div>
+        <div class="month-grid" id="monthGrid"></div>
+
+        <div class="month-detail-section">
+          <div class="month-detail-title">Streak Summary</div>
+          <div class="month-streak-row">
+            <div class="month-streak-box">
+              <div class="month-streak-num" id="modalStreakCurrent">0</div>
+              <div class="month-streak-lbl">🔥 Current Streak</div>
+            </div>
+            <div class="month-streak-box best">
+              <div class="month-streak-num" id="modalStreakBest">0</div>
+              <div class="month-streak-lbl">🏆 Best Streak</div>
+            </div>
+            <div class="month-streak-box">
+              <div class="month-streak-num" id="modal360Days">0</div>
+              <div class="month-streak-lbl">⚡ Full 360R Days</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="month-detail-section">
+          <div class="month-detail-title">Log Today's 360R</div>
+          <div class="pillar-log-form" id="pillarLogForm">
+            <div class="pillar-log-item">
+              <div class="pillar-log-name">📚 Lectures</div>
+              <div class="pillar-counter">
+                <button class="pillar-counter-btn" onclick="adjustPillar('lectures',-1)">−</button>
+                <div>
+                  <div class="pillar-counter-val" id="logLectures">0</div>
+                  <div class="pillar-counter-goal">/ 3 goal</div>
+                </div>
+                <button class="pillar-counter-btn" onclick="adjustPillar('lectures',1)">+</button>
+              </div>
+            </div>
+            <div class="pillar-log-item">
+              <div class="pillar-log-name">✏️ Questions</div>
+              <div class="pillar-counter">
+                <button class="pillar-counter-btn" onclick="adjustPillar('questions',-10)">−</button>
+                <div>
+                  <div class="pillar-counter-val" id="logQuestions">0</div>
+                  <div class="pillar-counter-goal">/ 60 goal</div>
+                </div>
+                <button class="pillar-counter-btn" onclick="adjustPillar('questions',10)">+</button>
+              </div>
+            </div>
+            <div class="pillar-log-item">
+              <div class="pillar-log-name">🔄 Revisions</div>
+              <div class="pillar-counter-val" id="logRevisions" style="font-family:var(--font-mono);font-size:var(--text-sm);font-weight:700;color:var(--color-primary);"></div>
+            </div>
+          </div>
+          <button class="save-day-btn" onclick="saveDay360()">Save Today's Progress</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+// ============================================================
+// DATA STORE (localStorage-backed)
+// ============================================================
+let topics = [];
+let currentTopicIndex = -1;
+let activeFilter = 'All';
+let currentNotifRevision = null;
+
+const STORAGE_KEY = 'reviseflow_topics';
+
+function saveToStorage() {
+  try {
+    // Dates are not JSON-serializable natively, convert to ISO strings
+    const serialized = topics.map(t => ({
+      ...t,
+      createdAt: t.createdAt instanceof Date ? t.createdAt.toISOString() : t.createdAt,
+      revisions: t.revisions.map(r => ({
+        ...r,
+        date: r.date instanceof Date ? r.date.toISOString() : r.date
+      }))
+    }));
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(serialized));
+  } catch(e) {
+    console.warn('ReviseFlow: could not save to localStorage', e);
+  }
+}
+
+function loadFromStorage() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return false;
+    const parsed = JSON.parse(raw);
+    // Rehydrate ISO strings back to Date objects
+    topics = parsed.map(t => ({
+      ...t,
+      createdAt: new Date(t.createdAt),
+      revisions: t.revisions.map(r => ({
+        ...r,
+        date: new Date(r.date)
+      }))
+    }));
+    return true;
+  } catch(e) {
+    console.warn('ReviseFlow: could not load from localStorage', e);
+    return false;
+  }
+}
+
+// Seeded demo data
+function seedDemoData() {
+  const now = new Date();
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+
+  const addDays = (d, n) => {
+    const r = new Date(d); r.setDate(r.getDate() + n); return r;
+  };
+  const makeRevDate = (base, n, h, m) => {
+    const d = addDays(base, n);
+    d.setHours(h, m, 0, 0);
+    return d;
+  };
+
+  const twoAgo = addDays(today, -2);
+
+  topics = [
+    {
+      id: 1, subject: 'Mathematics', topic: 'Integration',
+      createdAt: twoAgo,
+      strength: 'medium',
+      revisions: [
+        { stage: 'Day 0', date: makeRevDate(twoAgo, 0, 20, 0), status: 'done' },
+        { stage: 'Day 1', date: makeRevDate(twoAgo, 1, 19, 0), status: 'done' },
+        { stage: 'Day 2', date: makeRevDate(twoAgo, 2, 19, 0), status: 'pending' },
+        { stage: 'Day 4', date: makeRevDate(twoAgo, 4, 19, 0), status: 'future' },
+        { stage: 'Day 7', date: makeRevDate(twoAgo, 7, 19, 0), status: 'future' },
+        { stage: 'Day 15', date: makeRevDate(twoAgo, 15, 19, 0), status: 'future' },
+        { stage: 'Day 30', date: makeRevDate(twoAgo, 30, 19, 0), status: 'future' },
+      ]
+    },
+    {
+      id: 2, subject: 'Physics', topic: 'Kinematics',
+      createdAt: addDays(today, -6),
+      strength: 'strong',
+      revisions: [
+        { stage: 'Day 0', date: makeRevDate(addDays(today,-6), 0, 20, 0), status: 'done' },
+        { stage: 'Day 1', date: makeRevDate(addDays(today,-6), 1, 19, 0), status: 'done' },
+        { stage: 'Day 2', date: makeRevDate(addDays(today,-6), 2, 19, 0), status: 'done' },
+        { stage: 'Day 4', date: makeRevDate(addDays(today,-6), 4, 19, 0), status: 'done' },
+        { stage: 'Day 7', date: makeRevDate(addDays(today,-6), 7, 19, 0), status: 'pending' },
+        { stage: 'Day 15', date: makeRevDate(addDays(today,-6), 15, 19, 0), status: 'future' },
+        { stage: 'Day 30', date: makeRevDate(addDays(today,-6), 30, 19, 0), status: 'future' },
+      ]
+    },
+    {
+      id: 3, subject: 'Chemistry', topic: 'Chemical Bonding',
+      createdAt: addDays(today, 0),
+      strength: null,
+      revisions: [
+        { stage: 'Day 0', date: makeRevDate(today, 0, 20, 0), status: 'pending' },
+        { stage: 'Day 1', date: makeRevDate(today, 1, 19, 0), status: 'future' },
+        { stage: 'Day 2', date: makeRevDate(today, 2, 19, 0), status: 'future' },
+        { stage: 'Day 4', date: makeRevDate(today, 4, 19, 0), status: 'future' },
+        { stage: 'Day 7', date: makeRevDate(today, 7, 19, 0), status: 'future' },
+        { stage: 'Day 15', date: makeRevDate(today, 15, 19, 0), status: 'future' },
+        { stage: 'Day 30', date: makeRevDate(today, 30, 19, 0), status: 'future' },
+      ]
+    }
+  ];
+}
+
+// ============================================================
+// UTILITIES
+// ============================================================
+function pad(n) { return String(n).padStart(2,'0'); }
+function formatDate(d) {
+  const days = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+  const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  return `${days[d.getDay()]}, ${d.getDate()} ${months[d.getMonth()]}`;
+}
+function formatDateTime(d) {
+  return `${formatDate(d)} · ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+}
+function isToday(d) {
+  const t = new Date(); return d.getFullYear()===t.getFullYear() && d.getMonth()===t.getMonth() && d.getDate()===t.getDate();
+}
+function isTomorrow(d) {
+  const t = new Date(); t.setDate(t.getDate()+1);
+  return d.getFullYear()===t.getFullYear() && d.getMonth()===t.getMonth() && d.getDate()===t.getDate();
+}
+function isOverdue(d) { return d < new Date() && !isToday(d); }
+function getNextRevision(topic) {
+  return topic.revisions.find(r => r.status === 'pending' || r.status === 'future');
+}
+function addDaysToDate(date, n) {
+  const d = new Date(date); d.setDate(d.getDate() + n); return d;
+}
+
+// ============================================================
+// NAVIGATION
+// ============================================================
+function navigateTo(screenId) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(screenId).classList.add('active');
+
+  if (screenId === 'home') renderHome();
+  if (screenId === 'search') renderTopicsList();
+  if (screenId === 'stats') renderStats();
+}
+
+// ============================================================
+// CLOCK
+// ============================================================
+function updateClock() {
+  const now = new Date();
+  document.getElementById('currentTime').textContent = `${pad(now.getHours())}:${pad(now.getMinutes())}`;
+}
+setInterval(updateClock, 30000);
+updateClock();
+
+// ============================================================
+// HOME SCREEN
+// ============================================================
+function renderHome() {
+  const now = new Date();
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+
+  const months = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+  const days = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+  document.getElementById('todayDate').textContent = `${days[now.getDay()]}, ${now.getDate()} ${months[now.getMonth()]} ${now.getFullYear()}`;
+
+  // Gather all pending revisions
+  let todayRevs = [], tomorrowRevs = [], overdueRevs = [], upcomingRevs = [];
+
+  topics.forEach((topic, ti) => {
+    topic.revisions.forEach((rev, ri) => {
+      if (rev.status === 'done') return;
+      const revDay = new Date(rev.date.getFullYear(), rev.date.getMonth(), rev.date.getDate());
+      const todayDay = new Date(today);
+      const diff = Math.round((revDay - todayDay) / 86400000);
+
+      if (diff < 0) overdueRevs.push({topic, rev, ti, ri});
+      else if (diff === 0) todayRevs.push({topic, rev, ti, ri});
+      else if (diff === 1) tomorrowRevs.push({topic, rev, ti, ri});
+      else upcomingRevs.push({topic, rev, ti, ri});
+    });
+  });
+
+  document.getElementById('statPending').textContent = todayRevs.length;
+  document.getElementById('statDoneToday').textContent = topics.reduce((a,t) => a + t.revisions.filter(r => r.status==='done' && isToday(r.date)).length, 0);
+  document.getElementById('statOverdue').textContent = overdueRevs.length;
+
+  const isEmpty = todayRevs.length + tomorrowRevs.length + overdueRevs.length + upcomingRevs.length === 0 && topics.length === 0;
+  document.getElementById('homeEmpty').style.display = isEmpty ? 'flex' : 'none';
+
+  renderRevList('overdueList', overdueRevs, 'red');
+  renderRevList('todayList', todayRevs, 'yellow');
+  renderRevList('tomorrowList', tomorrowRevs, 'upcoming');
+  renderRevList('upcomingList', upcomingRevs.slice(0,5), 'upcoming');
+
+  document.getElementById('overdueCount').textContent = overdueRevs.length;
+  document.getElementById('todayCount').textContent = todayRevs.length;
+  document.getElementById('tomorrowCount').textContent = tomorrowRevs.length;
+  document.getElementById('upcomingCount').textContent = upcomingRevs.length;
+
+  document.getElementById('overdueSection').style.display = overdueRevs.length > 0 ? 'block' : 'none';
+  document.getElementById('tomorrowSection').style.display = tomorrowRevs.length > 0 ? 'block' : 'none';
+  document.getElementById('upcomingSection').style.display = upcomingRevs.length > 0 ? 'block' : 'none';
+
+  // New features
+  renderStreakBanner();
+  render360Pillars();
+}
+
+function renderRevList(containerId, revs, statusClass) {
+  const el = document.getElementById(containerId);
+  if (revs.length === 0) { el.innerHTML = ''; return; }
+
+  el.innerHTML = revs.map(({topic, rev, ti, ri}) => {
+    const badgeClass = statusClass === 'red' ? 'badge-overdue' : statusClass === 'yellow' ? 'badge-pending' : 'badge-upcoming';
+    const badgeText = statusClass === 'red' ? 'Overdue' : statusClass === 'yellow' ? 'Pending' : rev.stage;
+    return `
+      <div class="revision-card status-${statusClass}" onclick="openDetail(${ti})">
+        <div class="card-top">
+          <div>
+            <div class="card-subject">${topic.subject}</div>
+            <div class="card-topic">${topic.topic}</div>
+          </div>
+          <div class="card-stage-badge ${badgeClass}">${badgeText}</div>
+        </div>
+        <div class="card-meta">
+          <div class="card-meta-item">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+            ${formatDateTime(rev.date)}
+          </div>
+          <div class="card-meta-item">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+            ${rev.stage}
+          </div>
+        </div>
+        ${statusClass !== 'upcoming' ? `
+        <div class="card-actions">
+          <button class="card-action-btn btn-mark-done" onclick="event.stopPropagation();markRevDone(${ti},${ri})">✓ Done</button>
+          <button class="card-action-btn btn-snooze" onclick="event.stopPropagation();snoozeRev(${ti},${ri})">⏱ Snooze</button>
+        </div>` : ''}
+      </div>
+    `;
+  }).join('');
+}
+
+function markRevDone(topicIdx, revIdx) {
+  topics[topicIdx].revisions[revIdx].status = 'done';
+  saveToStorage();
+  renderHome();
+}
+
+function markAllTodayDone() {
+  const now = new Date();
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  topics.forEach(topic => {
+    topic.revisions.forEach(rev => {
+      if (rev.status !== 'done') {
+        const revDay = new Date(rev.date.getFullYear(), rev.date.getMonth(), rev.date.getDate());
+        if (Math.round((revDay - today) / 86400000) === 0) rev.status = 'done';
+      }
+    });
+  });
+  saveToStorage();
+  renderHome();
+}
+
+function snoozeRev(topicIdx, revIdx) {
+  const rev = topics[topicIdx].revisions[revIdx];
+  const newDate = new Date(rev.date);
+  newDate.setHours(newDate.getHours() + 1);
+  rev.date = newDate;
+  saveToStorage();
+  renderHome();
+}
+
+function openDetail(topicIdx) {
+  currentTopicIndex = topicIdx;
+  renderDetail(topicIdx);
+  navigateTo('detail');
+}
+
+function deleteTopic() {
+  if (currentTopicIndex < 0) return;
+  const topic = topics[currentTopicIndex];
+  if (!confirm(`Delete "${topic.topic}" (${topic.subject})?\n\nThis will remove the topic and all its revision history.`)) return;
+  topics.splice(currentTopicIndex, 1);
+  currentTopicIndex = -1;
+  saveToStorage();
+  navigateTo('home');
+}
+
+// ============================================================
+// ADD TOPIC
+// ============================================================
+const REVISION_INTERVALS = [
+  { day: 0, hour: 20, min: 0, label: 'Today' },
+  { day: 1, hour: 19, min: 0, label: 'Day 1' },
+  { day: 2, hour: 19, min: 0, label: 'Day 2' },
+  { day: 4, hour: 19, min: 0, label: 'Day 4' },
+  { day: 7, hour: 19, min: 0, label: 'Day 7' },
+  { day: 15, hour: 19, min: 0, label: 'Day 15' },
+  { day: 30, hour: 19, min: 0, label: 'Day 30' },
+];
+
+function setSubject(name) {
+  document.getElementById('subjectInput').value = name;
+  document.querySelectorAll('.subject-chip').forEach(c => c.classList.remove('active'));
+  event.target.classList.add('active');
+  updatePreview();
+}
+
+function updatePreview() {
+  const subject = document.getElementById('subjectInput').value.trim();
+  const topic = document.getElementById('topicInput').value.trim();
+  const saveBtn = document.getElementById('saveBtn');
+  const preview = document.getElementById('revPreview');
+
+  if (subject && topic) {
+    saveBtn.disabled = false;
+    preview.style.display = 'block';
+    renderPreviewTimeline();
+  } else {
+    saveBtn.disabled = true;
+    preview.style.display = 'none';
+  }
+}
+
+function renderPreviewTimeline() {
+  const now = new Date();
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+
+  const lines = REVISION_INTERVALS.map(interval => {
+    const d = new Date(today);
+    d.setDate(d.getDate() + interval.day);
+    d.setHours(interval.hour, interval.min, 0, 0);
+    const dateStr = interval.day === 0 ? 'Today' : interval.day === 1 ? 'Tomorrow' : `${d.getDate()} ${months[d.getMonth()]}`;
+    return `<div class="preview-item">
+      <div class="preview-dot"></div>
+      <span class="preview-day">${interval.label}</span>
+      <span class="preview-time">${dateStr} · ${pad(interval.hour)}:${pad(interval.min)}</span>
+    </div>`;
+  });
+
+  document.getElementById('previewTimeline').innerHTML = lines.join('');
+}
+
+function saveTopic() {
+  const subject = document.getElementById('subjectInput').value.trim();
+  const topic = document.getElementById('topicInput').value.trim();
+  if (!subject || !topic) return;
+
+  const now = new Date();
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+
+  const revisions = REVISION_INTERVALS.map(interval => {
+    const d = new Date(today);
+    d.setDate(d.getDate() + interval.day);
+    d.setHours(interval.hour, interval.min, 0, 0);
+    return { stage: interval.label === 'Today' ? 'Day 0' : interval.label, date: d, status: 'pending' };
+  });
+
+  // Add filter chip if new subject
+  addFilterChip(subject);
+
+  topics.push({ id: Date.now(), subject, topic, createdAt: now, strength: null, revisions });
+  saveToStorage();
+
+  // Clear form
+  document.getElementById('subjectInput').value = '';
+  document.getElementById('topicInput').value = '';
+  document.querySelectorAll('.subject-chip').forEach(c => c.classList.remove('active'));
+  document.getElementById('revPreview').style.display = 'none';
+  document.getElementById('saveBtn').disabled = true;
+
+  // Show toast
+  const toast = document.getElementById('saveToast');
+  toast.classList.add('show');
+  setTimeout(() => toast.classList.remove('show'), 2500);
+
+  // Auto navigate after delay
+  setTimeout(() => navigateTo('home'), 1200);
+}
+
+function addFilterChip(subject) {
+  const row = document.getElementById('filterRow');
+  const exists = [...row.querySelectorAll('.filter-chip')].some(c => c.dataset.filter === subject);
+  if (!exists) {
+    const btn = document.createElement('button');
+    btn.className = 'filter-chip';
+    btn.dataset.filter = subject;
+    btn.textContent = subject;
+    btn.onclick = () => setFilter(subject);
+    row.appendChild(btn);
+  }
+}
+
+// ============================================================
+// DETAIL SCREEN
+// ============================================================
+function renderDetail(topicIdx) {
+  const topic = topics[topicIdx];
+  document.getElementById('detailSubject').textContent = topic.subject;
+  document.getElementById('detailTopic').textContent = topic.topic;
+  document.getElementById('detailAdded').textContent = formatDate(topic.createdAt);
+
+  const next = getNextRevision(topic);
+  document.getElementById('detailNextRev').textContent = next ? `Next: ${formatDateTime(next.date)}` : 'All done!';
+
+  const timeline = topic.revisions.map(rev => {
+    let dotClass, iconSvg, statusClass, statusText;
+    if (rev.status === 'done') {
+      dotClass = 'dot-done';
+      iconSvg = '<svg viewBox="0 0 24 24" fill="none" stroke-width="2.5" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg>';
+      statusClass = 'tl-done'; statusText = 'Completed';
+    } else if (rev.status === 'pending') {
+      dotClass = 'dot-pending';
+      iconSvg = '<svg viewBox="0 0 24 24" fill="none" stroke-width="2.5" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>';
+      statusClass = 'tl-pending'; statusText = 'Due Soon';
+    } else {
+      dotClass = 'dot-future';
+      iconSvg = '<svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/></svg>';
+      statusClass = 'tl-future'; statusText = 'Scheduled';
+    }
+    return `<div class="timeline-item">
+      <div class="timeline-dot ${dotClass}">${iconSvg}</div>
+      <div class="timeline-info">
+        <div class="timeline-stage">${rev.stage}</div>
+        <div class="timeline-date">${formatDateTime(rev.date)}</div>
+        <div class="timeline-status ${statusClass}">${statusText}</div>
+      </div>
+    </div>`;
+  }).join('');
+
+  document.getElementById('detailTimeline').innerHTML = timeline;
+}
+
+function setStrength(level) {
+  if (currentTopicIndex < 0) return;
+  const topic = topics[currentTopicIndex];
+  topic.strength = level;
+
+  const toast = document.getElementById('detailToast');
+
+  if (level === 'weak') {
+    // Add extra revision tomorrow
+    const lastDone = topic.revisions.filter(r => r.status === 'done').pop();
+    const baseDate = lastDone ? lastDone.date : new Date();
+    const extraDate = addDaysToDate(baseDate, 1);
+    extraDate.setHours(19, 0, 0, 0);
+    const pendingIdx = topic.revisions.findIndex(r => r.status === 'pending' || r.status === 'future');
+    topic.revisions.splice(pendingIdx, 0, { stage: 'Extra (Weak)', date: extraDate, status: 'pending' });
+    toast.textContent = '❌ Extra revision added for tomorrow';
+    toast.style.background = 'var(--color-danger)';
+  } else if (level === 'medium') {
+    // Add extra revision in 2 days
+    const pendingRev = topic.revisions.find(r => r.status === 'pending');
+    const extraDate = pendingRev ? addDaysToDate(pendingRev.date, 2) : addDaysToDate(new Date(), 2);
+    extraDate.setHours(19, 0, 0, 0);
+    const futureIdx = topic.revisions.findIndex(r => r.status === 'future');
+    if (futureIdx > -1) topic.revisions.splice(futureIdx, 0, { stage: 'Extra (Medium)', date: extraDate, status: 'future' });
+    toast.textContent = '⚠️ Extra revision scheduled in 2 days';
+    toast.style.background = 'var(--color-warning)';
+  } else {
+    toast.textContent = '✅ Great! Normal schedule continues';
+    toast.style.background = 'var(--color-success)';
+  }
+
+  toast.classList.add('show');
+  setTimeout(() => toast.classList.remove('show'), 2200);
+  saveToStorage();
+  renderDetail(currentTopicIndex);
+}
+
+// ============================================================
+// SEARCH / TOPICS
+// ============================================================
+function setFilter(f) {
+  activeFilter = f;
+  document.querySelectorAll('.filter-chip').forEach(c => {
+    c.classList.toggle('active', c.dataset.filter === f);
+  });
+  renderTopicsList();
+}
+
+function renderTopicsList() {
+  const query = (document.getElementById('searchInput').value || '').toLowerCase();
+  let filtered = topics.filter(t => {
+    const matchFilter = activeFilter === 'All' || t.subject === activeFilter;
+    const matchQuery = !query || t.topic.toLowerCase().includes(query) || t.subject.toLowerCase().includes(query);
+    return matchFilter && matchQuery;
+  });
+
+  const el = document.getElementById('topicsList');
+  if (filtered.length === 0) {
+    el.innerHTML = `<div class="empty-state">
+      <div class="empty-state-icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.5" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></div>
+      <h3>No topics found</h3><p>Try a different search or subject filter.</p>
+    </div>`;
+    return;
+  }
+
+  el.innerHTML = filtered.map((topic, i) => {
+    const ti = topics.indexOf(topic);
+    const done = topic.revisions.filter(r => r.status === 'done').length;
+    const total = topic.revisions.length;
+    const dotColor = done === total ? 'var(--color-success)' : done === 0 ? 'var(--color-text-faint)' : 'var(--color-warning)';
+    return `<div class="topic-row" onclick="openDetail(${ti})">
+      <div class="topic-row-dot" style="background:${dotColor};"></div>
+      <div class="topic-row-info">
+        <div class="topic-row-subject">${topic.subject}</div>
+        <div class="topic-row-topic">${topic.topic}</div>
+        <div class="topic-row-meta">${done}/${total} revisions done</div>
+      </div>
+      <svg class="arrow-icon" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+    </div>`;
+  }).join('');
+}
+
+// ============================================================
+// STATS
+// ============================================================
+function renderStats() {
+  const totalTopics = topics.length;
+  const totalDone = topics.reduce((a, t) => a + t.revisions.filter(r => r.status === 'done').length, 0);
+  const totalRev = topics.reduce((a, t) => a + t.revisions.length, 0);
+  const pct = totalRev > 0 ? Math.round(totalDone / totalRev * 100) : 0;
+
+  document.getElementById('statTotalTopics').textContent = totalTopics;
+  document.getElementById('statTotalRevDone').textContent = totalDone;
+  document.getElementById('statStreak').textContent = calculateStreak();
+  document.getElementById('overallPct').textContent = pct + '%';
+  document.getElementById('overallProgressBar').style.width = pct + '%';
+
+  // By subject
+  const subjects = {};
+  topics.forEach(t => {
+    if (!subjects[t.subject]) subjects[t.subject] = {done:0, total:0};
+    t.revisions.forEach(r => {
+      subjects[t.subject].total++;
+      if (r.status === 'done') subjects[t.subject].done++;
+    });
+  });
+
+  const subList = document.getElementById('subjectStatsList');
+  subList.innerHTML = Object.entries(subjects).map(([sub, {done, total}]) => {
+    const p = total > 0 ? Math.round(done/total*100) : 0;
+    return `<div style="margin-bottom:var(--space-4);">
+      <div class="progress-label"><span>${sub}</span><span style="font-family:var(--font-mono);color:var(--color-primary);">${done}/${total}</span></div>
+      <div class="progress-bar-bg"><div class="progress-bar-fill" style="width:${p}%"></div></div>
+    </div>`;
+  }).join('') || '<div style="color:var(--color-text-faint);font-size:var(--text-xs);">No data yet.</div>';
+
+  // Recent completions
+  const completions = [];
+  topics.forEach(t => {
+    t.revisions.filter(r => r.status === 'done').forEach(r => completions.push({...r, subject: t.subject, topic: t.topic}));
+  });
+  completions.sort((a,b) => b.date - a.date);
+
+  const compList = document.getElementById('completedList');
+  compList.innerHTML = completions.slice(0,5).map(c => `
+    <div style="display:flex;align-items:center;gap:var(--space-3);padding:var(--space-3) 0;border-bottom:1px solid var(--color-divider);">
+      <div style="width:8px;height:8px;border-radius:50%;background:var(--color-success);flex-shrink:0;"></div>
+      <div style="flex:1;">
+        <div style="font-size:var(--text-xs);font-weight:600;color:var(--color-primary);text-transform:uppercase;letter-spacing:0.05em;">${c.subject}</div>
+        <div style="font-size:var(--text-xs);color:var(--color-text);">${c.topic} · ${c.stage}</div>
+      </div>
+      <div style="font-size:10px;color:var(--color-text-faint);font-family:var(--font-mono);">${formatDate(c.date)}</div>
+    </div>
+  `).join('') || '<div style="color:var(--color-text-faint);font-size:var(--text-xs);padding:var(--space-3) 0;">No completed revisions yet.</div>';
+}
+
+function calculateStreak() {
+  // Simple: count consecutive days with at least one done revision
+  const doneDays = new Set();
+  topics.forEach(t => t.revisions.filter(r => r.status === 'done').forEach(r => {
+    const d = r.date;
+    doneDays.add(`${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`);
+  }));
+  let streak = 0;
+  const today = new Date();
+  for (let i = 0; i < 30; i++) {
+    const d = new Date(today); d.setDate(d.getDate() - i);
+    const key = `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;
+    if (doneDays.has(key)) streak++;
+    else if (i > 0) break;
+  }
+  return streak;
+}
+
+// ============================================================
+// NOTIFICATIONS
+// ============================================================
+function showNotifDemo() {
+  // Find first pending revision
+  let pending = null;
+  for (const t of topics) {
+    const r = t.revisions.find(r => r.status === 'pending');
+    if (r) { pending = {topic: t, rev: r}; break; }
+  }
+  if (!pending) pending = { topic: {subject: 'Mathematics', topic: 'Integration'}, rev: {stage:'Day 2'} };
+
+  currentNotifRevision = pending;
+  document.getElementById('notifBody').textContent = `Revise: ${pending.topic.subject} – ${pending.topic.topic}`;
+
+  const now = new Date();
+  document.getElementById('notifTime').textContent = `${pad(now.getHours())}:${pad(now.getMinutes())}`;
+  document.getElementById('notifOverlay').classList.add('show');
+}
+
+function handleNotifDone() {
+  if (currentNotifRevision && currentNotifRevision.rev.status !== undefined) {
+    currentNotifRevision.rev.status = 'done';
+    saveToStorage();
+  }
+  closeNotif();
+  renderHome();
+}
+
+function handleNotifSnooze() {
+  if (currentNotifRevision && currentNotifRevision.rev.date) {
+    const d = new Date(currentNotifRevision.rev.date);
+    d.setHours(d.getHours() + 1);
+    currentNotifRevision.rev.date = d;
+    saveToStorage();
+  }
+  closeNotif();
+}
+
+function closeNotif() {
+  document.getElementById('notifOverlay').classList.remove('show');
+}
+
+// ============================================================
+// STREAK & 360R — STORAGE
+// ============================================================
+const STREAK_KEY   = 'reviseflow_streak';
+const TRACKER_KEY  = 'reviseflow_360r';
+
+function getTodayKey() {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+}
+
+function load360Data() {
+  try { return JSON.parse(localStorage.getItem(TRACKER_KEY) || '{}'); } catch(e) { return {}; }
+}
+function save360Data(data) {
+  try { localStorage.setItem(TRACKER_KEY, JSON.stringify(data)); } catch(e) {}
+}
+
+function loadStreakMeta() {
+  try { return JSON.parse(localStorage.getItem(STREAK_KEY) || '{"best":0}'); } catch(e) { return {best:0}; }
+}
+function saveStreakMeta(meta) {
+  try { localStorage.setItem(STREAK_KEY, JSON.stringify(meta)); } catch(e) {}
+}
+
+// ============================================================
+// STREAK CALCULATION (dual factor: topic added OR rev done)
+// ============================================================
+function getDayActiveSet() {
+  // Returns Set of 'YYYY-MM-DD' strings where user was active
+  // Factor 1: had a revision marked done
+  // Factor 2: added a new topic (createdAt date)
+  const active = new Set();
+
+  topics.forEach(t => {
+    // Factor 2: topic added
+    const ca = new Date(t.createdAt);
+    active.add(`${ca.getFullYear()}-${String(ca.getMonth()+1).padStart(2,'0')}-${String(ca.getDate()).padStart(2,'0')}`);
+    // Factor 1: revision done
+    t.revisions.filter(r => r.status === 'done').forEach(r => {
+      const d = new Date(r.date);
+      active.add(`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`);
+    });
+  });
+
+  // Factor 2b: days with 360R data logged (lectures or questions)
+  const data360 = load360Data();
+  Object.entries(data360).forEach(([k, v]) => {
+    if (v.lectures > 0 || v.questions > 0) active.add(k);
+  });
+
+  return active;
+}
+
+function calculateStreakFromSet(activeSet) {
+  let streak = 0;
+  const today = new Date();
+  for (let i = 0; i < 365; i++) {
+    const d = new Date(today);
+    d.setDate(d.getDate() - i);
+    const key = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+    if (activeSet.has(key)) { streak++; }
+    else if (i > 0) break;  // allow today to not count yet
+  }
+  return streak;
+}
+
+function calculateBestStreak(activeSet) {
+  // Sort all active days and find longest consecutive run
+  const sorted = [...activeSet].map(k => new Date(k)).sort((a,b)=>a-b);
+  if (sorted.length === 0) return 0;
+  let best = 1, cur = 1;
+  for (let i = 1; i < sorted.length; i++) {
+    const diff = (sorted[i] - sorted[i-1]) / 86400000;
+    if (diff === 1) { cur++; best = Math.max(best, cur); }
+    else if (diff > 1) { cur = 1; }
+  }
+  return best;
+}
+
+// ============================================================
+// RENDER STREAK BANNER
+// ============================================================
+function renderStreakBanner() {
+  const activeSet = getDayActiveSet();
+  const streak = calculateStreakFromSet(activeSet);
+  const best   = Math.max(calculateBestStreak(activeSet), streak);
+
+  // Persist best
+  const meta = loadStreakMeta();
+  if (best > (meta.best || 0)) { meta.best = best; saveStreakMeta(meta); }
+  const displayBest = Math.max(meta.best || 0, best);
+
+  document.getElementById('streakCount').textContent = streak;
+  document.getElementById('streakBest').textContent  = displayBest;
+
+  // Last 7 days dots
+  const dots = document.getElementById('streakDots');
+  dots.innerHTML = '';
+  const today = new Date();
+  for (let i = 6; i >= 0; i--) {
+    const d = new Date(today); d.setDate(d.getDate() - i);
+    const key = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+    const dot = document.createElement('div');
+    dot.className = 'streak-dot' + (activeSet.has(key) ? (i===0 ? ' done' : ' done') : '');
+    dots.appendChild(dot);
+  }
+}
+
+// ============================================================
+// RENDER 360R TODAY PILLARS
+// ============================================================
+function getRevisionsDoneToday() {
+  const todayKey = getTodayKey();
+  let count = 0;
+  topics.forEach(t => t.revisions.forEach(r => {
+    if (r.status === 'done') {
+      const d = new Date(r.date);
+      const k = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+      if (k === todayKey) count++;
+    }
+  }));
+  return count;
+}
+
+function render360Pillars() {
+  const data360 = load360Data();
+  const todayKey = getTodayKey();
+  const today360 = data360[todayKey] || { lectures: 0, questions: 0 };
+  const revsDone  = getRevisionsDoneToday();
+
+  const pillars = [
+    { icon: '📚', name: 'Lectures', val: today360.lectures, goal: 3,  unit: '' },
+    { icon: '✏️', name: 'Questions', val: today360.questions, goal: 60, unit: '' },
+    { icon: '🔄', name: 'Revision',  val: revsDone,           goal: 1,  unit: '' },
+  ];
+
+  document.getElementById('tracker360Pillars').innerHTML = pillars.map(p => {
+    const done     = p.val >= p.goal;
+    const partial  = p.val > 0 && !done;
+    let cls = done ? 'done' : partial ? 'partial' : '';
+    const check    = done ? '<span class="pillar-checkmark">✓</span>' : '';
+    return `<div class="pillar-card ${cls}">
+      <div class="pillar-icon">${p.icon}</div>
+      <div class="pillar-name">${p.name}</div>
+      <div class="pillar-val">${p.val}${check}</div>
+      <div class="pillar-goal">/ ${p.goal} today</div>
+    </div>`;
+  }).join('');
+}
+
+// ============================================================
+// 360R MONTH MODAL
+// ============================================================
+let _tempDay360 = null;
+
+function open360Modal() {
+  const data360 = load360Data();
+  const todayKey = getTodayKey();
+  const today360 = data360[todayKey] || { lectures: 0, questions: 0 };
+
+  _tempDay360 = { lectures: today360.lectures, questions: today360.questions };
+  document.getElementById('logLectures').textContent  = _tempDay360.lectures;
+  document.getElementById('logQuestions').textContent = _tempDay360.questions;
+  document.getElementById('logRevisions').textContent = getRevisionsDoneToday() + ' done';
+
+  // Month label
+  const now = new Date();
+  const months = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+  document.getElementById('modalMonthTitle').textContent = `${months[now.getMonth()]} ${now.getFullYear()}`;
+
+  // Streak summary
+  const activeSet = getDayActiveSet();
+  const streak    = calculateStreakFromSet(activeSet);
+  const bestFinal = Math.max(calculateBestStreak(activeSet), streak, loadStreakMeta().best || 0);
+
+  document.getElementById('modalStreakCurrent').textContent = streak;
+  document.getElementById('modalStreakBest').textContent    = bestFinal;
+
+  // Full 360R days this month
+  let full360days = 0;
+  const yr = now.getFullYear(), mo = now.getMonth();
+  for (let d = 1; d <= now.getDate(); d++) {
+    const key = `${yr}-${String(mo+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+    const dayData = data360[key] || {};
+    const revsThatDay = getDayRevisionsDone(key);
+    if (dayData.lectures >= 3 && dayData.questions >= 60 && revsThatDay >= 1) full360days++;
+  }
+  document.getElementById('modal360Days').textContent = full360days;
+
+  // Build calendar grid
+  buildMonthGrid(data360);
+
+  document.getElementById('monthModalOverlay').classList.add('show');
+}
+
+function getDayRevisionsDone(dateKey) {
+  let count = 0;
+  topics.forEach(t => t.revisions.forEach(r => {
+    if (r.status === 'done') {
+      const d = new Date(r.date);
+      const k = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+      if (k === dateKey) count++;
+    }
+  }));
+  return count;
+}
+
+function buildMonthGrid(data360) {
+  const now = new Date();
+  const yr = now.getFullYear(), mo = now.getMonth();
+  const firstDay = new Date(yr, mo, 1).getDay(); // 0=Sun
+  const daysInMonth = new Date(yr, mo+1, 0).getDate();
+  const todayDate = now.getDate();
+  const activeSet = getDayActiveSet();
+
+  let html = '';
+  // Empty cells before month start
+  for (let i = 0; i < firstDay; i++) html += '<div class="month-cell" style="background:transparent;border:none;"></div>';
+
+  for (let d = 1; d <= daysInMonth; d++) {
+    const key = `${yr}-${String(mo+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+    const isToday = d === todayDate;
+    const isFuture = d > todayDate;
+    const dayData = data360[key] || {};
+    const revsDone = getDayRevisionsDone(key);
+    const hasActivity = activeSet.has(key);
+
+    let cls = 'month-cell';
+    if (isFuture)                                                   cls += ' future';
+    else if (isToday)                                               cls += ' today';
+    else if (dayData.lectures >= 3 && dayData.questions >= 60 && revsDone >= 1) cls += ' full-360';
+    else if (dayData.lectures > 0 || dayData.questions > 0)         cls += ' partial-360';
+    else if (hasActivity)                                           cls += ' revision-only';
+    else                                                            cls += ' empty-past';
+
+    html += `<div class="${cls}" title="${key}">${d}</div>`;
+  }
+  document.getElementById('monthGrid').innerHTML = html;
+}
+
+function adjustPillar(pillar, delta) {
+  if (!_tempDay360) return;
+  if (pillar === 'lectures')  _tempDay360.lectures  = Math.max(0, (_tempDay360.lectures  || 0) + delta);
+  if (pillar === 'questions') _tempDay360.questions = Math.max(0, (_tempDay360.questions || 0) + delta);
+  document.getElementById('logLectures').textContent  = _tempDay360.lectures;
+  document.getElementById('logQuestions').textContent = _tempDay360.questions;
+}
+
+function saveDay360() {
+  if (!_tempDay360) return;
+  const data360 = load360Data();
+  const todayKey = getTodayKey();
+  data360[todayKey] = { lectures: _tempDay360.lectures, questions: _tempDay360.questions };
+  save360Data(data360);
+  closeMonthModal();
+  render360Pillars();
+  renderStreakBanner();
+}
+
+function closeMonthModal(e) {
+  if (e && e.target !== document.getElementById('monthModalOverlay')) return;
+  document.getElementById('monthModalOverlay').classList.remove('show');
+}
+
+// ============================================================
+// INIT
+// ============================================================
+if (!loadFromStorage()) {
+  seedDemoData();
+  saveToStorage();
+}
+renderHome();
+</script>
+</body>
+</html>
